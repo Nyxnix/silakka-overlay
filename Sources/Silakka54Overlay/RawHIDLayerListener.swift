@@ -4,6 +4,7 @@ import IOKit.hid
 
 final class RawHIDLayerListener {
     private let appState: AppState
+    private let layout: Silakka54Layout
     private var manager: IOHIDManager?
     private var deviceContexts: [IOHIDDevice: DeviceContext] = [:]
 
@@ -17,6 +18,7 @@ final class RawHIDLayerListener {
 
     init(appState: AppState) {
         self.appState = appState
+        self.layout = Silakka54Layout.loadFromQMKRepo() ?? .fallback
     }
 
     func start() {
@@ -63,6 +65,20 @@ final class RawHIDLayerListener {
         )
 
         IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetCurrent(), CFRunLoopMode.commonModes.rawValue)
+
+        let transport = VIAHIDTransport(device: device)
+        let fetcher = VIAKeymapFetcher(
+            transport: transport,
+            layout: layout,
+            activeLayerProvider: { [appState] in appState.currentLayerIndex },
+            onLayerLabels: { [appState] layer, labels in
+                appState.setLiveLayerLabels(labels, for: layer)
+            }
+        )
+        context.viaTransport = transport
+        context.viaKeymapFetcher = fetcher
+        fetcher.start()
+        fetcher.refreshLayer(appState.currentLayerIndex, force: true)
     }
 
     fileprivate func handleRemovedDevice(_ device: IOHIDDevice) {
@@ -74,6 +90,12 @@ final class RawHIDLayerListener {
     }
 
     fileprivate func handleInputReport(_ report: [UInt8]) {
+        for context in deviceContexts.values {
+            if let transport = context.viaTransport, transport.handleInputReport(report) {
+                return
+            }
+        }
+
         // QMK Raw HID is 32 bytes, but some APIs include a leading Report ID byte.
         let payload: ArraySlice<UInt8>
         if report.count >= 33, report[0] == 0x00 {
@@ -91,8 +113,15 @@ final class RawHIDLayerListener {
         guard bytes[1] == 0x01 else { return }
 
         let highestLayer = Int(bytes[2])
-        DispatchQueue.main.async { [appState] in
+        DispatchQueue.main.async { [weak self, appState] in
             appState.setCurrentLayerIndex(highestLayer)
+            self?.refreshViaLayer(highestLayer)
+        }
+    }
+
+    private func refreshViaLayer(_ layerIndex: Int) {
+        for context in deviceContexts.values {
+            context.viaKeymapFetcher?.refreshLayer(layerIndex)
         }
     }
 }
@@ -100,6 +129,8 @@ final class RawHIDLayerListener {
 private final class DeviceContext {
     let bufferLength: CFIndex
     let buffer: UnsafeMutablePointer<UInt8>
+    var viaTransport: VIAHIDTransport?
+    var viaKeymapFetcher: VIAKeymapFetcher?
 
     init(bufferLength: Int) {
         self.bufferLength = CFIndex(bufferLength)

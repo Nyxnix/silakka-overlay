@@ -6,6 +6,8 @@ struct Silakka54Layout {
         var y: Double
         var w: Double
         var h: Double
+        var matrixRow: Int?
+        var matrixCol: Int?
 
         func rect(unit: CGFloat, padding: CGFloat, maxY: Double) -> CGRect {
             // QMK layout coordinates use y=0 at the top; AppKit's origin is bottom-left.
@@ -36,20 +38,20 @@ struct Silakka54Layout {
     static let fallback: Silakka54Layout = {
         let unitKeys: [Key] = [
             // Row 0 (12)
-            Key(x: 0, y: 0, w: 1, h: 1), Key(x: 1, y: 0, w: 1, h: 1), Key(x: 2, y: 0, w: 1, h: 1), Key(x: 3, y: 0, w: 1, h: 1), Key(x: 4, y: 0, w: 1, h: 1), Key(x: 5, y: 0, w: 1, h: 1),
-            Key(x: 7, y: 0, w: 1, h: 1), Key(x: 8, y: 0, w: 1, h: 1), Key(x: 9, y: 0, w: 1, h: 1), Key(x: 10, y: 0, w: 1, h: 1), Key(x: 11, y: 0, w: 1, h: 1), Key(x: 12, y: 0, w: 1, h: 1),
+            Key(x: 0, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 0), Key(x: 1, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 1), Key(x: 2, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 2), Key(x: 3, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 3), Key(x: 4, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 4), Key(x: 5, y: 0, w: 1, h: 1, matrixRow: 0, matrixCol: 5),
+            Key(x: 7, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 5), Key(x: 8, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 4), Key(x: 9, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 3), Key(x: 10, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 2), Key(x: 11, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 1), Key(x: 12, y: 0, w: 1, h: 1, matrixRow: 5, matrixCol: 0),
             // Row 1 (12)
-            Key(x: 0, y: 1, w: 1, h: 1), Key(x: 1, y: 1, w: 1, h: 1), Key(x: 2, y: 1, w: 1, h: 1), Key(x: 3, y: 1, w: 1, h: 1), Key(x: 4, y: 1, w: 1, h: 1), Key(x: 5, y: 1, w: 1, h: 1),
-            Key(x: 7, y: 1, w: 1, h: 1), Key(x: 8, y: 1, w: 1, h: 1), Key(x: 9, y: 1, w: 1, h: 1), Key(x: 10, y: 1, w: 1, h: 1), Key(x: 11, y: 1, w: 1, h: 1), Key(x: 12, y: 1, w: 1, h: 1),
+            Key(x: 0, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 0), Key(x: 1, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 1), Key(x: 2, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 2), Key(x: 3, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 3), Key(x: 4, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 4), Key(x: 5, y: 1, w: 1, h: 1, matrixRow: 1, matrixCol: 5),
+            Key(x: 7, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 5), Key(x: 8, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 4), Key(x: 9, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 3), Key(x: 10, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 2), Key(x: 11, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 1), Key(x: 12, y: 1, w: 1, h: 1, matrixRow: 6, matrixCol: 0),
             // Row 2 (12)
-            Key(x: 0, y: 2, w: 1, h: 1), Key(x: 1, y: 2, w: 1, h: 1), Key(x: 2, y: 2, w: 1, h: 1), Key(x: 3, y: 2, w: 1, h: 1), Key(x: 4, y: 2, w: 1, h: 1), Key(x: 5, y: 2, w: 1, h: 1),
-            Key(x: 7, y: 2, w: 1, h: 1), Key(x: 8, y: 2, w: 1, h: 1), Key(x: 9, y: 2, w: 1, h: 1), Key(x: 10, y: 2, w: 1, h: 1), Key(x: 11, y: 2, w: 1, h: 1), Key(x: 12, y: 2, w: 1, h: 1),
+            Key(x: 0, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 0), Key(x: 1, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 1), Key(x: 2, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 2), Key(x: 3, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 3), Key(x: 4, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 4), Key(x: 5, y: 2, w: 1, h: 1, matrixRow: 2, matrixCol: 5),
+            Key(x: 7, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 5), Key(x: 8, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 4), Key(x: 9, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 3), Key(x: 10, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 2), Key(x: 11, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 1), Key(x: 12, y: 2, w: 1, h: 1, matrixRow: 7, matrixCol: 0),
             // Row 3 (12)
-            Key(x: 0, y: 3, w: 1, h: 1), Key(x: 1, y: 3, w: 1, h: 1), Key(x: 2, y: 3, w: 1, h: 1), Key(x: 3, y: 3, w: 1, h: 1), Key(x: 4, y: 3, w: 1, h: 1), Key(x: 5, y: 3, w: 1, h: 1),
-            Key(x: 7, y: 3, w: 1, h: 1), Key(x: 8, y: 3, w: 1, h: 1), Key(x: 9, y: 3, w: 1, h: 1), Key(x: 10, y: 3, w: 1, h: 1), Key(x: 11, y: 3, w: 1, h: 1), Key(x: 12, y: 3, w: 1, h: 1),
+            Key(x: 0, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 0), Key(x: 1, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 1), Key(x: 2, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 2), Key(x: 3, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 3), Key(x: 4, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 4), Key(x: 5, y: 3, w: 1, h: 1, matrixRow: 3, matrixCol: 5),
+            Key(x: 7, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 5), Key(x: 8, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 4), Key(x: 9, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 3), Key(x: 10, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 2), Key(x: 11, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 1), Key(x: 12, y: 3, w: 1, h: 1, matrixRow: 8, matrixCol: 0),
             // Row 4 (6)
-            Key(x: 3, y: 4, w: 1, h: 1), Key(x: 4, y: 4, w: 1, h: 1), Key(x: 5, y: 4, w: 1, h: 1),
-            Key(x: 7, y: 4, w: 1, h: 1), Key(x: 8, y: 4, w: 1, h: 1), Key(x: 9, y: 4, w: 1, h: 1),
+            Key(x: 3, y: 4, w: 1, h: 1, matrixRow: 4, matrixCol: 3), Key(x: 4, y: 4, w: 1, h: 1, matrixRow: 4, matrixCol: 4), Key(x: 5, y: 4, w: 1, h: 1, matrixRow: 4, matrixCol: 5),
+            Key(x: 7, y: 4, w: 1, h: 1, matrixRow: 9, matrixCol: 5), Key(x: 8, y: 4, w: 1, h: 1, matrixRow: 9, matrixCol: 4), Key(x: 9, y: 4, w: 1, h: 1, matrixRow: 9, matrixCol: 3),
         ]
         return Silakka54Layout(keys: unitKeys)
     }()
@@ -70,7 +72,13 @@ struct Silakka54Layout {
                 guard let x = item["x"] as? Double, let y = item["y"] as? Double else { return nil }
                 let w = item["w"] as? Double ?? 1
                 let h = item["h"] as? Double ?? 1
-                return Key(x: x, y: y, w: w, h: h)
+                var matrixRow: Int?
+                var matrixCol: Int?
+                if let matrix = item["matrix"] as? [Any], matrix.count >= 2 {
+                    matrixRow = (matrix[0] as? NSNumber)?.intValue
+                    matrixCol = (matrix[1] as? NSNumber)?.intValue
+                }
+                return Key(x: x, y: y, w: w, h: h, matrixRow: matrixRow, matrixCol: matrixCol)
             }
             guard keys.count == 54 else { return nil }
             keys.sort { a, b in

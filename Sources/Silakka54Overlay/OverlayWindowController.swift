@@ -7,6 +7,7 @@ final class OverlayWindowController {
 
     private var window: NSPanel?
     private var layerObserverID: UUID?
+    private var keymapObserverID: UUID?
     private var isClickThrough = true
 
     init(appState: AppState) {
@@ -40,6 +41,9 @@ final class OverlayWindowController {
         layerObserverID = appState.observeLayerChanges { [weak overlayView] layerIndex in
             overlayView?.setLayerIndex(layerIndex)
         }
+        keymapObserverID = appState.observeKeymapChanges { [weak overlayView] labels in
+            overlayView?.setLiveLayerLabels(labels)
+        }
     }
 
     func toggleClickThrough() {
@@ -50,6 +54,9 @@ final class OverlayWindowController {
 
     deinit {
         if let id = layerObserverID {
+            appState.removeObserver(id)
+        }
+        if let id = keymapObserverID {
             appState.removeObserver(id)
         }
     }

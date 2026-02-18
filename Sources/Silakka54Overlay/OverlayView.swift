@@ -3,6 +3,9 @@ import AppKit
 final class OverlayView: NSView {
     private let layout: Silakka54Layout
     private let keymap: Silakka54MiryokuEnthiumKeymap
+    private var liveLayerLabels: [Int: [String]] = [:] {
+        didSet { needsDisplay = true }
+    }
 
     private var layerIndex: Int = 0 {
         didSet { needsDisplay = true }
@@ -34,6 +37,10 @@ final class OverlayView: NSView {
         layerIndex = index
     }
 
+    func setLiveLayerLabels(_ labels: [Int: [String]]) {
+        liveLayerLabels = labels
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         NSColor.clear.setFill()
         dirtyRect.fill()
@@ -44,7 +51,7 @@ final class OverlayView: NSView {
 
         drawLayerLabel()
 
-        let labels = keymap.labelsForLayerIndex(layerIndex)
+        let labels = liveLayerLabels[layerIndex] ?? keymap.labelsForLayerIndex(layerIndex)
         let maxY = layout.maxY
         for (idx, key) in layout.keys.enumerated() {
             let rect = key.rect(unit: unit, padding: padding, maxY: maxY)

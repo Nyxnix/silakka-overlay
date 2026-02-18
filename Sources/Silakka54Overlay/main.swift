@@ -17,7 +17,11 @@ final class AppState {
     var menuController: MenuController?
 
     private(set) var currentLayerIndex: Int = 0 {
-        didSet { notify() }
+        didSet { notifyLayer() }
+    }
+
+    private(set) var liveLayerLabels: [Int: [String]] = [:] {
+        didSet { notifyKeymap() }
     }
 
     func setCurrentLayerIndex(_ value: Int) {
@@ -25,22 +29,45 @@ final class AppState {
         currentLayerIndex = value
     }
 
-    private var observers: [UUID: (Int) -> Void] = [:]
+    func setLiveLayerLabels(_ labels: [String], for layerIndex: Int) {
+        guard layerIndex >= 0 else { return }
+        guard liveLayerLabels[layerIndex] != labels else { return }
+        var next = liveLayerLabels
+        next[layerIndex] = labels
+        liveLayerLabels = next
+    }
+
+    private var layerObservers: [UUID: (Int) -> Void] = [:]
+    private var keymapObservers: [UUID: ([Int: [String]]) -> Void] = [:]
 
     func observeLayerChanges(_ handler: @escaping (Int) -> Void) -> UUID {
         let id = UUID()
-        observers[id] = handler
+        layerObservers[id] = handler
         handler(currentLayerIndex)
         return id
     }
 
-    func removeObserver(_ id: UUID) {
-        observers.removeValue(forKey: id)
+    func observeKeymapChanges(_ handler: @escaping ([Int: [String]]) -> Void) -> UUID {
+        let id = UUID()
+        keymapObservers[id] = handler
+        handler(liveLayerLabels)
+        return id
     }
 
-    private func notify() {
-        for handler in observers.values {
+    func removeObserver(_ id: UUID) {
+        layerObservers.removeValue(forKey: id)
+        keymapObservers.removeValue(forKey: id)
+    }
+
+    private func notifyLayer() {
+        for handler in layerObservers.values {
             handler(currentLayerIndex)
+        }
+    }
+
+    private func notifyKeymap() {
+        for handler in keymapObservers.values {
+            handler(liveLayerLabels)
         }
     }
 }
