@@ -2,8 +2,11 @@ import AppKit
 
 final class OverlayView: NSView {
     private let layout: Silakka54Layout
-    private let keymap: Silakka54MiryokuEnthiumKeymap
+    private let keymap: Silakka54FallbackKeymap
     private var liveLayerLabels: [Int: [String]] = [:] {
+        didSet { needsDisplay = true }
+    }
+    private var pressedKeys: Set<MatrixPosition> = [] {
         didSet { needsDisplay = true }
     }
 
@@ -15,7 +18,7 @@ final class OverlayView: NSView {
     private let padding: CGFloat = 10
     private let keyCornerRadius: CGFloat = 6
 
-    init(layout: Silakka54Layout, keymap: Silakka54MiryokuEnthiumKeymap) {
+    init(layout: Silakka54Layout, keymap: Silakka54FallbackKeymap) {
         self.layout = layout
         self.keymap = keymap
 
@@ -41,6 +44,10 @@ final class OverlayView: NSView {
         liveLayerLabels = labels
     }
 
+    func setPressedKeys(_ keys: Set<MatrixPosition>) {
+        pressedKeys = keys
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         NSColor.clear.setFill()
         dirtyRect.fill()
@@ -55,7 +62,11 @@ final class OverlayView: NSView {
         let maxY = layout.maxY
         for (idx, key) in layout.keys.enumerated() {
             let rect = key.rect(unit: unit, padding: padding, maxY: maxY)
-            drawKey(rect: rect, label: idx < labels.count ? labels[idx] : "")
+            let isPressed = {
+                guard let row = key.matrixRow, let col = key.matrixCol else { return false }
+                return pressedKeys.contains(MatrixPosition(row: row, col: col))
+            }()
+            drawKey(rect: rect, label: idx < labels.count ? labels[idx] : "", isPressed: isPressed)
         }
     }
 
@@ -72,13 +83,21 @@ final class OverlayView: NSView {
         (text as NSString).draw(in: textRect, withAttributes: attrs)
     }
 
-    private func drawKey(rect: CGRect, label: String) {
+    private func drawKey(rect: CGRect, label: String, isPressed: Bool) {
         let path = NSBezierPath(roundedRect: rect, xRadius: keyCornerRadius, yRadius: keyCornerRadius)
 
-        NSColor(calibratedWhite: 0.15, alpha: 0.80).setFill()
+        if isPressed {
+            NSColor(calibratedRed: 0.97, green: 0.58, blue: 0.22, alpha: 0.95).setFill()
+        } else {
+            NSColor(calibratedWhite: 0.15, alpha: 0.80).setFill()
+        }
         path.fill()
 
-        NSColor(calibratedWhite: 1.0, alpha: 0.20).setStroke()
+        if isPressed {
+            NSColor(calibratedRed: 1.0, green: 0.83, blue: 0.65, alpha: 0.95).setStroke()
+        } else {
+            NSColor(calibratedWhite: 1.0, alpha: 0.20).setStroke()
+        }
         path.lineWidth = 1
         path.stroke()
 
@@ -86,7 +105,9 @@ final class OverlayView: NSView {
 
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 13, weight: .medium),
-            .foregroundColor: NSColor(calibratedWhite: 1.0, alpha: 0.95),
+            .foregroundColor: isPressed
+                ? NSColor(calibratedWhite: 0.06, alpha: 0.95)
+                : NSColor(calibratedWhite: 1.0, alpha: 0.95),
             .paragraphStyle: {
                 let p = NSMutableParagraphStyle()
                 p.alignment = .center

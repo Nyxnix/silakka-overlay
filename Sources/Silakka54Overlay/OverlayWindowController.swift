@@ -2,12 +2,13 @@ import AppKit
 
 final class OverlayWindowController {
     private let appState: AppState
-    private let keymap = Silakka54MiryokuEnthiumKeymap()
+    private let keymap = Silakka54FallbackKeymap()
     private let layout = Silakka54Layout.loadFromQMKRepo() ?? .fallback
 
     private var window: NSPanel?
     private var layerObserverID: UUID?
     private var keymapObserverID: UUID?
+    private var pressedKeysObserverID: UUID?
     private var isClickThrough = true
 
     init(appState: AppState) {
@@ -44,6 +45,9 @@ final class OverlayWindowController {
         keymapObserverID = appState.observeKeymapChanges { [weak overlayView] labels in
             overlayView?.setLiveLayerLabels(labels)
         }
+        pressedKeysObserverID = appState.observePressedKeyChanges { [weak overlayView] pressedKeys in
+            overlayView?.setPressedKeys(pressedKeys)
+        }
     }
 
     func toggleClickThrough() {
@@ -57,6 +61,9 @@ final class OverlayWindowController {
             appState.removeObserver(id)
         }
         if let id = keymapObserverID {
+            appState.removeObserver(id)
+        }
+        if let id = pressedKeysObserverID {
             appState.removeObserver(id)
         }
     }

@@ -87,6 +87,11 @@ final class RawHIDLayerListener {
         }
         IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), CFRunLoopMode.commonModes.rawValue)
         IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
+        if deviceContexts.isEmpty {
+            DispatchQueue.main.async { [appState] in
+                appState.clearPressedKeys()
+            }
+        }
     }
 
     fileprivate func handleInputReport(_ report: [UInt8]) {
@@ -104,19 +109,47 @@ final class RawHIDLayerListener {
             payload = report[...]
         }
 
-        guard payload.count >= 4 else { return }
+        guard payload.count >= 3 else { return }
         let bytes = Array(payload.prefix(32))
 
-        // byte[0] = message type, 'L' (0x4C)
-        guard bytes[0] == 0x4C else { return }
-        // byte[1] = version
-        guard bytes[1] == 0x01 else { return }
-
-        let highestLayer = Int(bytes[2])
+        guard let event = parseOverlayEvent(bytes) else { return }
         DispatchQueue.main.async { [weak self, appState] in
-            appState.setCurrentLayerIndex(highestLayer)
-            self?.refreshViaLayer(highestLayer)
+            switch event {
+            case let .layer(highestLayer, reason):
+                if reason == 0x00 {
+                    appState.clearPressedKeys()
+                }
+                appState.setCurrentLayerIndex(highestLayer)
+                self?.refreshViaLayer(highestLayer)
+            case let .key(row, col, isPressed):
+                appState.setKeyPressed(row: row, col: col, isPressed: isPressed)
+            }
         }
+    }
+
+    private func parseOverlayEvent(_ bytes: [UInt8]) -> OverlayEvent? {
+        // Legacy format:
+        // [0] = 0x4C ('L'), [1] = protocol version, [2] = highest active layer
+        if bytes.count >= 4, bytes[0] == 0x4C, bytes[1] == 0x01 {
+            return .layer(highestLayer: Int(bytes[2]), reason: nil)
+        }
+
+        // Compact format:
+        // [0] = 0x01 (layer report), [1] = reason (0x00 boot, 0x01 layer change), [2] = active layer
+        if bytes[0] == 0x01 {
+            let reason = bytes[1]
+            guard reason == 0x00 || reason == 0x01 else { return nil }
+            return .layer(highestLayer: Int(bytes[2]), reason: reason)
+        }
+
+        // Key event format:
+        // [0] = 0x02 (key event), [1] = pressed flag (0x01 down, 0x00 up), [2] = matrix row, [3] = matrix col
+        if bytes.count >= 4, bytes[0] == 0x02 {
+            guard bytes[1] == 0x00 || bytes[1] == 0x01 else { return nil }
+            return .key(row: Int(bytes[2]), col: Int(bytes[3]), isPressed: bytes[1] == 0x01)
+        }
+
+        return nil
     }
 
     private func refreshViaLayer(_ layerIndex: Int) {
@@ -124,6 +157,11 @@ final class RawHIDLayerListener {
             context.viaKeymapFetcher?.refreshLayer(layerIndex)
         }
     }
+}
+
+private enum OverlayEvent {
+    case layer(highestLayer: Int, reason: UInt8?)
+    case key(row: Int, col: Int, isPressed: Bool)
 }
 
 private final class DeviceContext {

@@ -53,15 +53,7 @@ enum VIAKeycodeLegend {
     private static func layerName(_ index: Int) -> String {
         switch index {
         case 0: return "BASE"
-        case 1: return "EXTRA"
-        case 2: return "TAP"
-        case 3: return "BUTTON"
-        case 4: return "NAV"
-        case 5: return "MOUSE"
-        case 6: return "MEDIA"
-        case 7: return "NUM"
-        case 8: return "SYM"
-        case 9: return "FUN"
+        case 1: return "FN"
         default: return "L\(index)"
         }
     }

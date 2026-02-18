@@ -1,5 +1,10 @@
 import AppKit
 
+struct MatrixPosition: Hashable {
+    let row: Int
+    let col: Int
+}
+
 struct LaunchOptions {
     let noUI: Bool
     let logLayers: Bool
@@ -24,6 +29,10 @@ final class AppState {
         didSet { notifyKeymap() }
     }
 
+    private(set) var pressedKeys: Set<MatrixPosition> = [] {
+        didSet { notifyPressedKeys() }
+    }
+
     func setCurrentLayerIndex(_ value: Int) {
         guard value != currentLayerIndex else { return }
         currentLayerIndex = value
@@ -37,8 +46,32 @@ final class AppState {
         liveLayerLabels = next
     }
 
+    func setKeyPressed(row: Int, col: Int, isPressed: Bool) {
+        guard row >= 0 && col >= 0 else { return }
+        let position = MatrixPosition(row: row, col: col)
+
+        if isPressed {
+            guard !pressedKeys.contains(position) else { return }
+            var next = pressedKeys
+            next.insert(position)
+            pressedKeys = next
+            return
+        }
+
+        guard pressedKeys.contains(position) else { return }
+        var next = pressedKeys
+        next.remove(position)
+        pressedKeys = next
+    }
+
+    func clearPressedKeys() {
+        guard !pressedKeys.isEmpty else { return }
+        pressedKeys = []
+    }
+
     private var layerObservers: [UUID: (Int) -> Void] = [:]
     private var keymapObservers: [UUID: ([Int: [String]]) -> Void] = [:]
+    private var pressedKeyObservers: [UUID: (Set<MatrixPosition>) -> Void] = [:]
 
     func observeLayerChanges(_ handler: @escaping (Int) -> Void) -> UUID {
         let id = UUID()
@@ -54,9 +87,17 @@ final class AppState {
         return id
     }
 
+    func observePressedKeyChanges(_ handler: @escaping (Set<MatrixPosition>) -> Void) -> UUID {
+        let id = UUID()
+        pressedKeyObservers[id] = handler
+        handler(pressedKeys)
+        return id
+    }
+
     func removeObserver(_ id: UUID) {
         layerObservers.removeValue(forKey: id)
         keymapObservers.removeValue(forKey: id)
+        pressedKeyObservers.removeValue(forKey: id)
     }
 
     private func notifyLayer() {
@@ -68,6 +109,12 @@ final class AppState {
     private func notifyKeymap() {
         for handler in keymapObservers.values {
             handler(liveLayerLabels)
+        }
+    }
+
+    private func notifyPressedKeys() {
+        for handler in pressedKeyObservers.values {
+            handler(pressedKeys)
         }
     }
 }
@@ -141,7 +188,7 @@ hidListener.start()
 appState.hidListener = hidListener
 
 if options.logLayers {
-    let keymap = Silakka54MiryokuEnthiumKeymap()
+    let keymap = Silakka54FallbackKeymap()
     _ = appState.observeLayerChanges { layerIndex in
         Logger.log("Layer \(layerIndex): \(keymap.layerName(for: layerIndex))")
     }
